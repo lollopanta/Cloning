@@ -104,6 +104,10 @@ function Serialize.run(job, writer, options, version, onProgress)
 				push(entry.open .. cdata(Scripts.source(instance, decompileIgnored)) .. entry.close)
 				continue
 			end
+			local twin = entry.twin
+			if twin and twin.writtenFor == instance then
+				continue -- its Content twin is in the file; both halves can make Studio refuse it
+			end
 			local ok, value = read(instance, entry)
 			if not ok or (skipDefaults and isDefault(className, entry, value)) then
 				continue
@@ -111,6 +115,9 @@ function Serialize.run(job, writer, options, version, onProgress)
 			local xml = entry.encode(value, ctx)
 			if xml ~= nil then
 				push(entry.open .. xml .. entry.close)
+				if entry.hasLegacyTwin then
+					entry.writtenFor = instance
+				end
 			end
 		end
 	end

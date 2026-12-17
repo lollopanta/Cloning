@@ -62,7 +62,9 @@ node tools/live.mjs eval "return #game:GetDescendants()"
 
 `SSI_WORKSPACE` overrides the executor workspace folder (Volt's is detected automatically) and `SSI_BRIDGE` the bridge address. Development saves are kept out of the run statistics (the script sets `RSOPS_OFF` only while the bundle loads); set `SSI_OPS=1` to include them.
 
-`python tools/validate.py <file>` checks a saved file: unique referents, resolving Refs and SharedString keys, no duplicate properties, valid base64, plus a census of classes and value types.
+`python tools/validate.py <file>` checks a saved file: unique referents, resolving Refs and SharedString keys, no duplicate properties, valid base64, no item holding both a legacy asset property and its Content twin (Studio refuses those), plus a census of classes and value types.
+
+To test the path that executors without ReflectionService take, run `getgenv().__SaveInstance420NoReflection = true` in the game before loading the build; clear it afterwards.
 
 ## Rules learned the hard way
 
@@ -70,3 +72,4 @@ node tools/live.mjs eval "return #game:GetDescendants()"
 - Never wrap an executor's `request` in `task.spawn`: some executors' `request` breaks there.
 - Every loop over a whole game must call `Util.step()`, or big games freeze.
 - Never write `UniqueId` or `HistoryId`: duplicates corrupt places.
+- Never write both halves of a legacy/Content pair (`MeshId` and `MeshContent`, `SoundId` and `AudioContent`, ...). Studio refuses to open a file whose halves disagree, and CharacterMesh's numeric ids always do.

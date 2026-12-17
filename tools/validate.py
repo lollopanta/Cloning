@@ -25,6 +25,7 @@ def main(path, top_classes=15):
     type_counts = Counter()
     prop_counts = Counter()
     duplicate_props = []
+    content_pairs = []
     bad_base64 = []
     sources = {"total": 0, "decompiled": 0, "server": 0, "empty": 0, "other": 0}
     root_tag = None
@@ -75,6 +76,16 @@ def main(path, top_classes=15):
                             sources["empty"] += 1
                         else:
                             sources["other"] += 1
+                # Studio refuses a file whose legacy asset property and Content twin disagree
+                # ("Content property conflict"), so a writer must never emit both halves.
+                tags = {prop.attrib.get("name"): prop.tag for prop in props}
+                for name, prop_tag in tags.items():
+                    if prop_tag == "Content" and name and name.endswith("Content") and name != "Content":
+                        base = name[: -len("Content")]
+                        twins = ["SoundId"] if name == "AudioContent" else [base, base + "Id", base + "ID"]
+                        for legacy in twins:
+                            if legacy in tags and tags[legacy] != "Content":
+                                content_pairs.append((elem.attrib.get("class"), legacy, name))
             elem.clear()
         elif tag == "SharedString" and elem.attrib.get("md5") is not None:
             key = elem.attrib["md5"]
@@ -100,6 +111,10 @@ def main(path, top_classes=15):
         problems.append(f"{len(duplicate_props)} duplicate properties, e.g. {duplicate_props[:3]}")
     if bad_base64:
         problems.append(f"{len(bad_base64)} invalid base64 payloads, e.g. {bad_base64[:3]}")
+    if content_pairs:
+        kinds = Counter(f"{c}.{legacy}+{content}" for c, legacy, content in content_pairs)
+        problems.append(f"{len(content_pairs)} items hold a legacy asset property and its Content twin "
+                        f"(Studio refuses the file when they differ): {dict(kinds.most_common(6))}")
 
     print(f"file: {path}")
     print(f"items: {items}  referents: {len(referents)}  refs: {len(refs)}  shared strings: {len(shared_defs)} "

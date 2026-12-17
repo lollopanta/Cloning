@@ -3,13 +3,14 @@
 //   node tools/live.mjs check                 bundle, copy into the executor workspace, compile in-game
 //   node tools/live.mjs save "{ Decompile = false }"   ...then run a save, follow its progress, validate the file
 //   node tools/live.mjs eval "return game.PlaceId"     run Luau in the game and print the result
+//   node tools/live.mjs run probe.luau [timeoutMs]     run a Luau file in the game and print the result
 //
 // Environment:
 //   SSI_BRIDGE     ExecutorMCP bridge (default http://127.0.0.1:16384)
 //   SSI_WORKSPACE  executor workspace folder (default: Volt's, auto-detected)
 //   SSI_OPS=1      let `save` runs report run statistics to robloxscripts.com (off by default)
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -93,6 +94,7 @@ try {
   if (command === "check") await check();
   else if (command === "save") await save(arg);
   else if (command === "eval") console.log(await luau(arg));
+  else if (command === "run") console.log(await luau(readFileSync(arg, "utf8"), Number(process.argv[4]) || 60000));
   else {
     console.error('usage: node tools/live.mjs check | save "<options table>" | eval "<luau>"');
     process.exit(2);

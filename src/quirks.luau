@@ -148,6 +148,24 @@ Quirks.unsaveable = {
 	CloudLocalizationTable = true,
 }
 
+-- Legacy asset properties and their Content twins (MeshId / MeshContent, SoundId /
+-- AudioContent, ...). Studio refuses to open a file that holds both halves of a pair with
+-- different values ("Content property conflict"), so at most one half is written.
+local LEGACY_TWINS = { AudioContent = { "SoundId" } }
+
+-- Possible legacy names for a Content property: XContent -> X, XId, XID.
+function Quirks.legacyTwins(contentName)
+	local special = LEGACY_TWINS[contentName]
+	if special then
+		return special
+	end
+	local base = string.match(contentName, "^(.+)Content$")
+	if not base then
+		return {}
+	end
+	return { base, base .. "Id", base .. "ID" }
+end
+
 -- Engine-injected copies of Roblox's default player scripts. Saving them (decompiled or
 -- not) replaces Studio's working defaults with broken copies, so they are left out.
 Quirks.defaultPlayerScripts = {

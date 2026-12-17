@@ -1,3 +1,12 @@
+# 2.0.1: places that Studio refused to open
+
+- Fixed "We could not open the place ... Content property conflict on CharacterMesh: 'MeshId' has value '' but 'MeshContent' has value 'rbxassetid://...'". 2.0.0 wrote both the legacy asset property and its Content twin (MeshId and MeshContent, SoundId and AudioContent, Image and ImageContent, ...). Studio refuses a file whose two halves disagree. CharacterMesh's legacy ids are numbers, so its pair disagreed in every save of a game that uses them.
+- A property that the running engine marks as not saved (every legacy half of a pair) is no longer added back from the snapshot. On executors without ReflectionService, at most one half of each pair is written: the Content half, or the legacy half only when the Content half has no value to write.
+- Saves are smaller: a 118,000-item place had 19,584 redundant legacy properties.
+- `tools/validate.py` fails any file that holds both halves of a pair.
+
+Verified live on Apeldoorn Roleplay, the game from the report: full map saves with and without ReflectionService contain no legacy halves, and every asset is kept on the Content side.
+
 # 2.0.0: complete rewrite
 
 SaveInstance 420 Edition is rebuilt from scratch as small modules in `src/`, bundled into the same single `saveinstance.luau`, so the loader URL does not change.
