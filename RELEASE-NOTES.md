@@ -1,3 +1,13 @@
+# 2.1.0: a better status panel
+
+- The panel slides up when a save starts and slides away when it ends. Its bar eases toward each new value, and stages without a count yet (streaming the map in, collecting instances) show a moving glow instead of a frozen bar.
+- It shows a percentage, counts with thousands separators (`52,000 / 167,018`), the time left once the stage has run a few seconds, and the elapsed time otherwise.
+- Drag it anywhere on the screen if it covers something (`UIDragDetector`).
+- Roblox's Builder Sans font; a status dot that pulses while saving and turns green or red at the end; the failure state is red throughout.
+- On narrow screens (phones held upright) the panel narrows with the screen and drops the rotating corner link so the title fits.
+- The card carries a `UIBlur`. UIBlur is a Studio-only beta as of December 2026: game clients create it but draw nothing, so it changes nothing yet. When Roblox releases it to clients, the panel's backdrop is frosted with no update needed.
+- Saving itself is unchanged from 2.0.2.
+
 # 2.0.2: saveinstance.com
 
 - When a save ends, the panel and the console name [saveinstance.com](https://saveinstance.com), which saves a game's map, UI and scripts from its link in your browser, with no executor. The console says it once per load, not on every save.

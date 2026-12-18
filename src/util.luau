@@ -36,6 +36,14 @@ function Util.formatBytes(n)
 	return string.format("%d B", n)
 end
 
+-- 1234567 -> "1,234,567"
+function Util.formatCount(n)
+	local digits = tostring(math.floor(math.abs(n)))
+	local grouped = string.reverse((string.gsub(string.reverse(digits), "(%d%d%d)", "%1,")))
+	grouped = string.gsub(grouped, "^,", "")
+	return (n < 0 and "-" or "") .. grouped
+end
+
 function Util.formatDuration(seconds)
 	if seconds < 60 then
 		return string.format("%.1fs", seconds)

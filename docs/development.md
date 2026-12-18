@@ -24,7 +24,7 @@ title: Develop SaveInstance
 | `src/serialize.luau` | Writes the document. |
 | `src/writer.luau` | Chunked file output. |
 | `src/streaming.luau` | Streaming sweep. |
-| `src/ui.luau` | Status panel. |
+| `src/ui.luau` | Status panel: draggable, animated, Builder Sans; carries a UIBlur for when Roblox ships it to game clients. |
 | `src/promo.luau` | The saveinstance.com line shown when a save ends and written into the saved README. |
 | `src/telemetry.luau` | Run statistics: load success, feature and error counts for robloxscripts.com. |
 | `src/prelude/telemetry.luau` | Not a module: the Script Ops line, pasted first in the bundle under its disclosure comment. |
@@ -66,6 +66,8 @@ node tools/live.mjs eval "return #game:GetDescendants()"
 `python tools/validate.py <file>` checks a saved file: unique referents, resolving Refs and SharedString keys, no duplicate properties, valid base64, no item holding both a legacy asset property and its Content twin (Studio refuses those), plus a census of classes and value types.
 
 To test the path that executors without ReflectionService take, run `getgenv().__SaveInstance420NoReflection = true` in the game before loading the build; clear it afterwards.
+
+To check the status panel without a long save, set `getgenv().__SaveInstance420Dev = true` before loading the build, then drive `getgenv().__SaveInstance420Internals.UI.open(version)` with `set(phase, done, total, detail, eta)`, `finish(success, headline, right, detail)` and `close(delay)`. Synthetic mouse input from `VirtualInputManager` lands one top-bar inset (`GuiService:GetGuiInset().Y`) above a panel's `AbsolutePosition`, so add it when testing the drag.
 
 ## Rules learned the hard way
 
