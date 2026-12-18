@@ -176,6 +176,7 @@ end
 
 local function directStrategy(name)
 	return function(instance)
+		Log.first("read", instance.ClassName, name)
 		return pcall(index, instance, name)
 	end
 end
@@ -183,7 +184,7 @@ end
 local function hiddenStrategy(name)
 	local gethiddenproperty = Env.gethiddenproperty
 	return function(instance)
-		Log.checkpoint("gethiddenproperty", instance.ClassName, name)
+		Log.first("gethiddenproperty", instance.ClassName, name)
 		local ok, value = pcall(gethiddenproperty, instance, name)
 		return ok, value
 	end
@@ -192,6 +193,7 @@ end
 local function readerStrategy(reader)
 	local read = reader.read
 	return function(instance)
+		Log.first("reader", instance.ClassName)
 		return pcall(read, instance)
 	end
 end
@@ -206,7 +208,7 @@ local function ugcStrategy(name)
 			end
 			UGCValidationService = service
 		end
-		Log.checkpoint("UGCValidationService.GetPropertyValue", instance.ClassName, name)
+		Log.first("UGCValidationService.GetPropertyValue", instance.ClassName, name)
 		local ok, value = pcall(UGCValidationService.GetPropertyValue, UGCValidationService, instance, name)
 		if ok and value ~= nil then -- this API returns nil for anything it cannot read
 			return true, value
@@ -393,6 +395,7 @@ local function defaultInstance(className)
 	if instance == nil then
 		instance = false
 		if Schema.classInfo(className).creatable then
+			Log.first("Instance.new", className)
 			local ok, created = pcall(Instance.new, className)
 			if ok and created then
 				instance = created

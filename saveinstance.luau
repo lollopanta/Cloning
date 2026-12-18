@@ -1095,6 +1095,8 @@ local Log = {}
 
 local PREFIX = "[SaveInstance] "
 local MAX_WARNINGS = 200
+local TRAIL_LENGTH = 25
+local trail, trailed = {}, {}
 
 local debugEnabled = false
 local debugLines = {}
@@ -1116,6 +1118,8 @@ function Log.begin(debug)
 	debugEnabled = debug == true
 	table.clear(debugLines)
 	table.clear(warnedKeys)
+	table.clear(trail)
+	table.clear(trailed)
 	table.clear(Log.warnings)
 	startClock = os.clock()
 end
@@ -1125,17 +1129,34 @@ function Log.setDebug(enabled)
 end
 
 -- Write before risky native calls: a process crash never reaches the final debug flush.
+-- The file holds the last few steps, newest last. appendfile is not reliable everywhere, so
+-- the whole (short) trail is rewritten each time.
 function Log.checkpoint(...)
 	if not debugEnabled or not Env.writefile then
 		return
 	end
-	local message = join(...)
+	table.insert(trail, join(...))
+	if #trail > TRAIL_LENGTH then
+		table.remove(trail, 1)
+	end
 	pcall(function()
 		if Env.makefolder and Env.isfolder and not Env.isfolder("SaveInstance420") then
 			Env.makefolder("SaveInstance420")
 		end
-		Env.writefile("SaveInstance420/last-operation.log", message)
+		Env.writefile("SaveInstance420/last-operation.log", table.concat(trail, "\n"))
 	end)
+end
+
+-- A checkpoint written only the first time: for calls repeated thousands of times.
+function Log.first(...)
+	if not debugEnabled then
+		return
+	end
+	local key = join(...)
+	if not trailed[key] then
+		trailed[key] = true
+		Log.checkpoint(key)
+	end
 end
 
 function Log.debug(...)
@@ -1324,6 +1345,7 @@ return function(version, ops)
 		Schema.reset(options)
 
 		local function report(phase, done, total, detail, eta)
+			Log.first("phase", phase)
 			status.phase, status.done, status.total = phase, done or 0, total or 0
 			status.elapsed = os.clock() - started
 			if ui then
@@ -1475,6 +1497,7 @@ return function(version, ops)
 			end
 		end
 
+		Log.first("opening UI")
 		local status = { version = version, phase = "starting", done = 0, total = 0, bytes = 0, elapsed = 0 }
 		genv.SaveInstance420Status = status
 		local ui = options.ShowStatus and UI.open(version) or nil
@@ -2104,6 +2127,7 @@ end
 
 local function directStrategy(name)
 	return function(instance)
+		Log.first("read", instance.ClassName, name)
 		return pcall(index, instance, name)
 	end
 end
@@ -2111,7 +2135,7 @@ end
 local function hiddenStrategy(name)
 	local gethiddenproperty = Env.gethiddenproperty
 	return function(instance)
-		Log.checkpoint("gethiddenproperty", instance.ClassName, name)
+		Log.first("gethiddenproperty", instance.ClassName, name)
 		local ok, value = pcall(gethiddenproperty, instance, name)
 		return ok, value
 	end
@@ -2120,6 +2144,7 @@ end
 local function readerStrategy(reader)
 	local read = reader.read
 	return function(instance)
+		Log.first("reader", instance.ClassName)
 		return pcall(read, instance)
 	end
 end
@@ -2134,7 +2159,7 @@ local function ugcStrategy(name)
 			end
 			UGCValidationService = service
 		end
-		Log.checkpoint("UGCValidationService.GetPropertyValue", instance.ClassName, name)
+		Log.first("UGCValidationService.GetPropertyValue", instance.ClassName, name)
 		local ok, value = pcall(UGCValidationService.GetPropertyValue, UGCValidationService, instance, name)
 		if ok and value ~= nil then -- this API returns nil for anything it cannot read
 			return true, value
@@ -2321,6 +2346,7 @@ local function defaultInstance(className)
 	if instance == nil then
 		instance = false
 		if Schema.classInfo(className).creatable then
+			Log.first("Instance.new", className)
 			local ok, created = pcall(Instance.new, className)
 			if ok and created then
 				instance = created
@@ -3611,6 +3637,7 @@ end
 -- "rate" or "failed".
 local function attempt(script, bytecode, timeout)
 	local ok, source
+	Log.checkpoint("decompile", Util.path(script))
 	if state.spawn then
 		ok, source = callWithTimeout(timeout, state.backend, script, bytecode)
 	else
@@ -3737,6 +3764,7 @@ function Scripts.prepare(list, onProgress)
 	local jobs, queued = {}, {}
 	for i, script in list do
 		if Scripts.kind(script) == "client" then
+			Log.checkpoint("getscriptbytecode", Util.path(script))
 			local ok, bytecode = pcall(Env.getscriptbytecode, script)
 			if ok and type(bytecode) == "string" and bytecode ~= "" then
 				local key = Env.hash(bytecode)

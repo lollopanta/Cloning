@@ -8,9 +8,9 @@ title: Troubleshoot an export
 Run the failing save again with `Debug = true` and keep `SaveInstance420/debug <time>.log` from your executor's workspace. Change one option at a time.
 
 If Roblox closes before that log is written, inspect `SaveInstance420/last-operation.log`.
-With debug enabled it records checkpoints before `getnilinstances`, while filtering its
-results, and before hidden-property native calls. If the last entry is
-`Calling getnilinstances`, the executor did not return from that call; Lua cannot catch
+With debug enabled it keeps the last 25 steps, newest at the bottom: save phases,
+`getnilinstances`, property reads, `Instance.new`, bytecode reads and decompiles. If the last
+entry is `Calling getnilinstances`, the executor did not return from that call; Lua cannot catch
 a native process crash. Disable `NilInstances` to avoid that call while investigating.
 
 ## The save fails or stops

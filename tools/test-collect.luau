@@ -92,7 +92,19 @@ Log.setDebug(true)
 Log.checkpoint("Calling getnilinstances")
 assert(folder and writes["SaveInstance420/last-operation.log"] == "Calling getnilinstances")
 Log.checkpoint("getnilinstances returned", true, "table")
-assert(writes["SaveInstance420/last-operation.log"] == "getnilinstances returned true table")
+assert(writes["SaveInstance420/last-operation.log"] == "Calling getnilinstances\ngetnilinstances returned true table")
+Log.first("read", "Part", "Size")
+local afterFirst = writes["SaveInstance420/last-operation.log"]
+Log.first("read", "Part", "Size")
+assert(writes["SaveInstance420/last-operation.log"] == afterFirst, "repeated calls are recorded once")
+for i = 1, 40 do
+	Log.checkpoint("step", i)
+end
+local lines = string.split(writes["SaveInstance420/last-operation.log"], "\n")
+assert(#lines == 25 and lines[25] == "step 40", "the trail keeps the newest 25 steps")
+Log.begin(true)
+Log.first("read", "Part", "Size")
+assert(writes["SaveInstance420/last-operation.log"] == "read Part Size", "a new save starts a new trail")
 modules.env.writefile = function() error("disk unavailable") end
 assert(pcall(Log.checkpoint, "failure"), "diagnostic writes must not break a save")
 

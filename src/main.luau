@@ -141,6 +141,7 @@ return function(version, ops)
 		Schema.reset(options)
 
 		local function report(phase, done, total, detail, eta)
+			Log.first("phase", phase)
 			status.phase, status.done, status.total = phase, done or 0, total or 0
 			status.elapsed = os.clock() - started
 			if ui then
@@ -292,6 +293,7 @@ return function(version, ops)
 			end
 		end
 
+		Log.first("opening UI")
 		local status = { version = version, phase = "starting", done = 0, total = 0, bytes = 0, elapsed = 0 }
 		genv.SaveInstance420Status = status
 		local ui = options.ShowStatus and UI.open(version) or nil

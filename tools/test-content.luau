@@ -3,7 +3,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local modules = {
 	env = { executor = "test" },
-	log = { debug = function() end, checkpoint = function() end },
+	log = { debug = function() end, checkpoint = function() end, first = function() end },
 	util = { step = function() end },
 	scripts = {},
 }

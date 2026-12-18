@@ -4,6 +4,8 @@ local Log = {}
 
 local PREFIX = "[SaveInstance] "
 local MAX_WARNINGS = 200
+local TRAIL_LENGTH = 25
+local trail, trailed = {}, {}
 
 local debugEnabled = false
 local debugLines = {}
@@ -25,6 +27,8 @@ function Log.begin(debug)
 	debugEnabled = debug == true
 	table.clear(debugLines)
 	table.clear(warnedKeys)
+	table.clear(trail)
+	table.clear(trailed)
 	table.clear(Log.warnings)
 	startClock = os.clock()
 end
@@ -34,17 +38,34 @@ function Log.setDebug(enabled)
 end
 
 -- Write before risky native calls: a process crash never reaches the final debug flush.
+-- The file holds the last few steps, newest last. appendfile is not reliable everywhere, so
+-- the whole (short) trail is rewritten each time.
 function Log.checkpoint(...)
 	if not debugEnabled or not Env.writefile then
 		return
 	end
-	local message = join(...)
+	table.insert(trail, join(...))
+	if #trail > TRAIL_LENGTH then
+		table.remove(trail, 1)
+	end
 	pcall(function()
 		if Env.makefolder and Env.isfolder and not Env.isfolder("SaveInstance420") then
 			Env.makefolder("SaveInstance420")
 		end
-		Env.writefile("SaveInstance420/last-operation.log", message)
+		Env.writefile("SaveInstance420/last-operation.log", table.concat(trail, "\n"))
 	end)
+end
+
+-- A checkpoint written only the first time: for calls repeated thousands of times.
+function Log.first(...)
+	if not debugEnabled then
+		return
+	end
+	local key = join(...)
+	if not trailed[key] then
+		trailed[key] = true
+		Log.checkpoint(key)
+	end
 end
 
 function Log.debug(...)

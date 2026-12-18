@@ -260,6 +260,7 @@ end
 -- "rate" or "failed".
 local function attempt(script, bytecode, timeout)
 	local ok, source
+	Log.checkpoint("decompile", Util.path(script))
 	if state.spawn then
 		ok, source = callWithTimeout(timeout, state.backend, script, bytecode)
 	else
@@ -386,6 +387,7 @@ function Scripts.prepare(list, onProgress)
 	local jobs, queued = {}, {}
 	for i, script in list do
 		if Scripts.kind(script) == "client" then
+			Log.checkpoint("getscriptbytecode", Util.path(script))
 			local ok, bytecode = pcall(Env.getscriptbytecode, script)
 			if ok and type(bytecode) == "string" and bytecode ~= "" then
 				local key = Env.hash(bytecode)
