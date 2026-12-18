@@ -1,5 +1,6 @@
 -- SaveInstance 420 Edition: change the values below, then run this in your executor while in a game.
 -- Every option: https://pages.sirmemegithub.com/SaveInstance420Edition/docs/options/
+-- Also try https://saveinstance.com: save a game from its link, in your browser, no executor needed
 
 -- getgenv().RSOPS_OFF = true -- remove the "--" at the start to turn off run statistics for robloxscripts.com
 

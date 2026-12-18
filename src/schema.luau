@@ -18,8 +18,11 @@ local Schema = {}
 
 local Reflection
 do
+	local genv = (getgenv and getgenv()) or _G
 	local ok, service = pcall(game.GetService, game, "ReflectionService")
-	if ok and service then
+	-- __SaveInstance420NoReflection (development only) tests the snapshot-only path that
+	-- executors without a usable ReflectionService take.
+	if ok and service and not genv.__SaveInstance420NoReflection then
 		local probed, members = pcall(service.GetPropertiesOfClass, service, "Part")
 		if probed and type(members) == "table" and #members > 0 then
 			Reflection = service
@@ -291,6 +294,10 @@ function Schema.plan(className)
 					if engineType then
 						add(member.Name, REFLECTION_TYPES[engineType] or engineType, not readable, nil)
 					end
+				elseif member.Serialized == false then
+					-- The running engine says Studio does not save this one (for example a legacy
+					-- MeshId whose MeshContent twin is saved instead): the snapshot must not add it.
+					seen[member.Name] = true
 				end
 			end
 		end
@@ -307,28 +314,37 @@ function Schema.plan(className)
 		current = superclassOf(current)
 	end
 
+	-- Legacy/Content pairs (MeshId / MeshContent, ...): reflection already leaves the legacy
+	-- half out, but snapshot-only executors would write both, and Studio refuses a file whose
+	-- halves disagree. The legacy half is kept only as a fallback, written for an instance
+	-- whose Content half was not written, so it is ordered after its twin.
 	local byName = {}
 	for _, entry in plan do
 		byName[entry.name] = entry
 	end
 	for _, entry in plan do
-		if entry.type == "Content" and string.sub(entry.name, -7) == "Content" then
-			local stem = string.sub(entry.name, 1, -8)
-			local names = { stem, stem .. "Id", stem .. "ID" }
-			for _, name in Quirks.contentAliases[entry.name] or {} do
-				table.insert(names, name)
-			end
-			for _, name in names do
-				local legacy = byName[name]
-				if legacy and (legacy.type == "ContentId" or legacy.type == "int64" or legacy.type == "string") then
-					legacy.content = entry.name
+		if entry.type == "Content" then
+			for _, legacyName in Quirks.legacyTwins(entry.name) do
+				local legacy = byName[legacyName]
+				if legacy and legacy ~= entry and legacy.type ~= "Content" then
+					legacy.twin = entry
+					entry.hasLegacyTwin = true
 				end
 			end
 		end
 	end
-	table.sort(plan, function(a, b)
-		return a.type == "Content" and b.type ~= "Content"
-	end)
+	local ordered = table.create(#plan)
+	for _, entry in plan do
+		if not entry.twin then
+			table.insert(ordered, entry)
+		end
+	end
+	for _, entry in plan do
+		if entry.twin then
+			table.insert(ordered, entry)
+		end
+	end
+	plan = ordered
 
 	for _, entry in plan do
 		entry.open, entry.close = Encode.tags(entry.type, entry.name)

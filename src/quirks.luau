@@ -12,20 +12,6 @@ Quirks.blocked = {
 	ScriptGuid = true,
 }
 
--- Exceptions to Foo/FooId/FooID -> FooContent; the modern property is saved first.
-Quirks.contentAliases = {
-	AudioContent = { "SoundId", "Asset" },
-	VideoContent = { "Asset" },
-	TextureContent = { "Graphic" },
-	SkyboxBackContent = { "SkyboxBk" },
-	SkyboxDownContent = { "SkyboxDn" },
-	SkyboxFrontContent = { "SkyboxFt" },
-	SkyboxLeftContent = { "SkyboxLf" },
-	SkyboxRightContent = { "SkyboxRt" },
-	HSRContent = { "HSRAssetId" },
-	TemporaryReferenceMeshContent = { "TemporaryReferenceId" },
-}
-
 -- Hidden serialized members with a scriptable twin that holds the same value. Reading the
 -- twin is much faster than gethiddenproperty and works on every executor.
 -- Keyed by the class that declares the member.
@@ -161,6 +147,36 @@ Quirks.unsaveable = {
 	Translator = true,
 	CloudLocalizationTable = true,
 }
+
+-- Legacy asset properties and their Content twins (MeshId / MeshContent, SoundId /
+-- AudioContent, ...). Studio refuses to open a file that holds both halves of a pair with
+-- different values ("Content property conflict"), so at most one half is written.
+local LEGACY_TWINS = {
+	AudioContent = { "SoundId", "Asset" },
+	VideoContent = { "Asset" },
+	TextureContent = { "Graphic" },
+	SkyboxBackContent = { "SkyboxBk" },
+	SkyboxDownContent = { "SkyboxDn" },
+	SkyboxFrontContent = { "SkyboxFt" },
+	SkyboxLeftContent = { "SkyboxLf" },
+	SkyboxRightContent = { "SkyboxRt" },
+	HSRContent = { "HSRAssetId" },
+	TemporaryReferenceMeshContent = { "TemporaryReferenceId" },
+}
+
+-- Possible legacy names for a Content property: XContent -> X, XId, XID, plus the
+-- exceptions above.
+function Quirks.legacyTwins(contentName)
+	local base = string.match(contentName, "^(.+)Content$")
+	if not base then
+		return {}
+	end
+	local names = { base, base .. "Id", base .. "ID" }
+	for _, name in LEGACY_TWINS[contentName] or {} do
+		table.insert(names, name)
+	end
+	return names
+end
 
 -- Engine-injected copies of Roblox's default player scripts. Saving them (decompiled or
 -- not) replaces Studio's working defaults with broken copies, so they are left out.

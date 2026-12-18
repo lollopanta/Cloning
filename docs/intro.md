@@ -12,6 +12,7 @@ Copy this into your executor, change any value, and run it while in a game. Left
 ```lua
 -- SaveInstance 420 Edition: change the values below, then run this in your executor while in a game.
 -- Every option: https://pages.sirmemegithub.com/SaveInstance420Edition/docs/options/
+-- Also try https://saveinstance.com: save a game from its link, in your browser, no executor needed
 
 -- getgenv().RSOPS_OFF = true -- remove the "--" at the start to turn off run statistics for robloxscripts.com
 
@@ -44,7 +45,7 @@ saveinstance({
 
 SaveInstance tracks execution data (run statistics) for robloxscripts.com: versions, executor, game ids and counts of the features used, never your account name or id. To turn it off, run `getgenv().RSOPS_OFF = true` before the loader. See [Run statistics and privacy](./privacy).
 
-The panel at the bottom of the screen shows each stage: decompiling scripts, then saving instances. Stay in the game until it says **Saved**. A big game (hundreds of thousands of instances, thousands of scripts) takes a few minutes, mostly decompiling.
+The panel at the bottom of the screen shows each stage (decompiling scripts, then saving instances) with a percentage and, once it can tell, the time left. Drag it if it covers something. Stay in the game until it says **Saved**. A big game (hundreds of thousands of instances, thousands of scripts) takes a few minutes, mostly decompiling.
 
 The console prints a summary when it finishes:
 

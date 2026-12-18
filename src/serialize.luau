@@ -4,6 +4,7 @@ local Scripts = require("scripts")
 local Encode = require("encode")
 local Env = require("env")
 local Util = require("util")
+local Promo = require("promo")
 
 local Serialize = {}
 
@@ -12,6 +13,7 @@ local function readme(version)
 		"--[[",
 		"\tSaved with SaveInstance 420 Edition " .. version,
 		"\tPlace " .. tostring(game.PlaceId) .. ", saved " .. os.date("!%Y-%m-%d %H:%M UTC") .. " with " .. Env.executor,
+		"\t" .. Promo.line,
 		"",
 		"\tWhat a client can save:",
 		"\t- Server scripts never reach the client, so they contain only a note, and",
@@ -94,16 +96,19 @@ function Serialize.run(job, writer, options, version, onProgress)
 	-- Instances --------------------------------------------------------------------------
 	local function writeProperties(instance, className, isScript, decompileIgnored)
 		local entries = plan(className)
-		local writtenContent = {}
 		for i = 1, #entries do
 			local entry = entries[i]
 			local name = entry.name
-			if entry.dead or ignoredProperties[name] or (entry.content and writtenContent[entry.content]) then
+			if entry.dead or ignoredProperties[name] then
 				continue
 			end
 			if isScript and name == "Source" then
 				push(entry.open .. cdata(Scripts.source(instance, decompileIgnored)) .. entry.close)
 				continue
+			end
+			local twin = entry.twin
+			if twin and twin.writtenFor == instance then
+				continue -- its Content twin is in the file; both halves can make Studio refuse it
 			end
 			local ok, value = read(instance, entry)
 			if not ok or (skipDefaults and isDefault(className, entry, value)) then
@@ -112,8 +117,8 @@ function Serialize.run(job, writer, options, version, onProgress)
 			local xml = entry.encode(value, ctx)
 			if xml ~= nil then
 				push(entry.open .. xml .. entry.close)
-				if entry.type == "Content" then
-					writtenContent[name] = true
+				if entry.hasLegacyTwin then
+					entry.writtenFor = instance
 				end
 			end
 		end

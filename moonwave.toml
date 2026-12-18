@@ -15,6 +15,12 @@ enabled = true
 includeReadme = true
 
 [[navbar.items]]
+href = "https://saveinstance.com"
+label = "saveinstance.com"
+className = "ssi-promo-link"
+position = "right"
+
+[[navbar.items]]
 href = "https://sirmemegithub.com/RealSlimShady2000/SaveInstance420Edition"
 label = "Source"
 className = "ssi-source"

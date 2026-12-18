@@ -1,3 +1,28 @@
+# 2.1.0: a better status panel
+
+- The panel slides up when a save starts and slides away when it ends. Its bar eases toward each new value, and stages without a count yet (streaming the map in, collecting instances) show a moving glow instead of a frozen bar.
+- It shows a percentage, counts with thousands separators (`52,000 / 167,018`), the time left once the stage has run a few seconds, and the elapsed time otherwise.
+- Drag it anywhere on the screen if it covers something (`UIDragDetector`).
+- Roblox's Builder Sans font; a status dot that pulses while saving and turns green or red at the end; the failure state is red throughout.
+- On narrow screens (phones held upright) the panel narrows with the screen and drops the rotating corner link so the title fits.
+- The card carries a `UIBlur`. UIBlur is a Studio-only beta as of December 2026: game clients create it but draw nothing, so it changes nothing yet. When Roblox releases it to clients, the panel's backdrop is frosted with no update needed.
+- Saving itself is unchanged from 2.0.2.
+
+# 2.0.2: saveinstance.com
+
+- When a save ends, the panel and the console name [saveinstance.com](https://saveinstance.com), which saves a game's map, UI and scripts from its link in your browser, with no executor. The console says it once per load, not on every save.
+- The README saved into `ServerStorage.SaveInstance420` and the header of `saveinstance.luau` carry the same line. Turn the README off with `ReadMe = false`.
+- Saving itself is unchanged from 2.0.1.
+
+# 2.0.1: places that Studio refused to open
+
+- Fixed "We could not open the place ... Content property conflict on CharacterMesh: 'MeshId' has value '' but 'MeshContent' has value 'rbxassetid://...'". 2.0.0 wrote both the legacy asset property and its Content twin (MeshId and MeshContent, SoundId and AudioContent, Image and ImageContent, ...). Studio refuses a file whose two halves disagree. CharacterMesh's legacy ids are numbers, so its pair disagreed in every save of a game that uses them.
+- A property that the running engine marks as not saved (every legacy half of a pair) is no longer added back from the snapshot. On executors without ReflectionService, at most one half of each pair is written: the Content half, or the legacy half only when the Content half has no value to write.
+- Saves are smaller: a 118,000-item place had 19,584 redundant legacy properties.
+- `tools/validate.py` fails any file that holds both halves of a pair.
+
+Verified live on Apeldoorn Roleplay, the game from the report: full map saves with and without ReflectionService contain no legacy halves, and every asset is kept on the Content side.
+
 # 2.0.0: complete rewrite
 
 SaveInstance 420 Edition is rebuilt from scratch as small modules in `src/`, bundled into the same single `saveinstance.luau`, so the loader URL does not change.

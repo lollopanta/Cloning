@@ -37,6 +37,7 @@ local Writer = require("writer")
 local Streaming = require("streaming")
 local UI = require("ui")
 local Telemetry = require("telemetry")
+local Promo = require("promo")
 
 local Players = game:GetService("Players")
 
@@ -120,6 +121,7 @@ end
 return function(version, ops)
 	local genv = (getgenv and getgenv()) or _G
 	Telemetry.attach(ops)
+	local promoted = false -- the console names saveinstance.com once per load, not on every save
 
 	if genv.__SaveInstance420Dev then
 		-- Development only: lets tools/live.mjs tests reach individual modules.
@@ -129,6 +131,7 @@ return function(version, ops)
 			Encode = require("encode"),
 			Env = Env,
 			Options = Options,
+			UI = UI,
 		}
 	end
 
@@ -137,14 +140,11 @@ return function(version, ops)
 		Util.setYieldBudget(options.YieldBudget)
 		Schema.reset(options)
 
-		local function report(phase, done, total, detail)
-			Log.checkpoint(phase, done or 0, total or 0)
+		local function report(phase, done, total, detail, eta)
 			status.phase, status.done, status.total = phase, done or 0, total or 0
 			status.elapsed = os.clock() - started
 			if ui then
-				ui.set(phase .. (total and total > 0 and string.format(" %d / %d", done, total) or ""),
-					total and total > 0 and done / total or nil,
-					(detail or "") .. "  ·  " .. Util.formatDuration(status.elapsed))
+				ui.set(phase, done, total, detail, eta)
 			end
 		end
 
@@ -174,7 +174,7 @@ return function(version, ops)
 		if options.SetStreaming then
 			report("Streaming the map in")
 			local complete, summary, restore = Streaming.run(options, function(done, total, eta, note)
-				report("Streaming map", done, total, note or (eta and ("about " .. Util.formatDuration(eta) .. " left")))
+				report("Streaming map", done, total, note, eta)
 			end)
 			table.insert(cleanups, restore)
 			if complete then
@@ -320,13 +320,17 @@ return function(version, ops)
 			Log.debug(result.trace)
 			result = { ok = false, error = result.message, trace = result.trace, warnings = Log.warnings }
 			if ui then
-				ui.finish("Save failed", result.error, false)
+				ui.finish(false, "Save failed", nil, result.error)
 				ui.close(8)
 			end
 		elseif ui then
-			ui.finish("Saved " .. result.path, string.format("%d instances  ·  %s  ·  %s", result.instances,
-				Util.formatBytes(result.bytes), Util.formatDuration(result.elapsed)), true)
+			ui.finish(true, string.format("Saved %s instances  ·  %s", Util.formatCount(result.instances),
+				Util.formatBytes(result.bytes)), Util.formatDuration(result.elapsed), result.path)
 			ui.close(6)
+		end
+		if not promoted then
+			promoted = true
+			Log.info(ok and Promo.line or Promo.failedLine)
 		end
 		status.phase = ok and "done" or "failed"
 		status.result = result
