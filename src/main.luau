@@ -37,6 +37,7 @@ local Writer = require("writer")
 local Streaming = require("streaming")
 local UI = require("ui")
 local Telemetry = require("telemetry")
+local Promo = require("promo")
 
 local Players = game:GetService("Players")
 
@@ -120,6 +121,7 @@ end
 return function(version, ops)
 	local genv = (getgenv and getgenv()) or _G
 	Telemetry.attach(ops)
+	local promoted = false -- the console names saveinstance.com once per load, not on every save
 
 	if genv.__SaveInstance420Dev then
 		-- Development only: lets tools/live.mjs tests reach individual modules.
@@ -326,6 +328,10 @@ return function(version, ops)
 			ui.finish("Saved " .. result.path, string.format("%d instances  ·  %s  ·  %s", result.instances,
 				Util.formatBytes(result.bytes), Util.formatDuration(result.elapsed)), true)
 			ui.close(6)
+		end
+		if not promoted then
+			promoted = true
+			Log.info(ok and Promo.line or Promo.failedLine)
 		end
 		status.phase = ok and "done" or "failed"
 		status.result = result

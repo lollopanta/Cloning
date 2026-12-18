@@ -89,7 +89,7 @@ See [Load streamed regions](./streaming).
 | `FilePath` | automatic | File name without extension. Default: `<place name> - <place id> - <UTC time>`. Legacy: `FileName`. |
 | `Callback` | `false` | A function that receives the file in chunks instead of writing it. |
 | `ShowStatus` | `true` | Show the progress panel. |
-| `ReadMe` | `true` | Add a README ModuleScript to `ServerStorage.SaveInstance420`. |
+| `ReadMe` | `true` | Add a README ModuleScript to `ServerStorage.SaveInstance420`: what a client can save, tips, and a link to saveinstance.com. |
 | `Debug` | `false` | Write a log to `SaveInstance420/debug <time>.log`. |
 | `NeutralizeLighting` | `false` | Reset the live Lighting to clear midday before saving, so the file does not open dark or foggy. |
 | `SafeMode` | `false` | Disconnect from the server before writing the file and turn off 3D rendering while it runs. Streaming is skipped in SafeMode, since it needs the connection. |

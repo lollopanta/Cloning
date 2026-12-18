@@ -38,6 +38,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {
 .ssi-actions {display:flex;gap:24px;align-items:center;margin:28px 0 22px;flex-wrap:wrap;}
 .ssi-actions .button span {margin-left:20px;} .ssi-text-link {font-size:.9rem;text-decoration:underline;text-underline-offset:5px;}
 .ssi-credit {font-size:.75rem;color:var(--ssi-muted);}
+.ssi-promo {font-size:.9rem;color:var(--ssi-muted);border-left:3px solid var(--ssi-accent);padding:4px 0 4px 14px;margin:0 0 18px;max-width:480px;}
+.ssi-promo b {color:var(--ifm-font-color-base);font-weight:650;} .ssi-promo a {font-weight:600;text-decoration:underline;text-underline-offset:4px;}
+.navbar__link.ssi-promo-link {color:var(--ssi-accent);}
 .ssi-example {border:1px solid var(--ssi-line);border-radius:8px;overflow:hidden;min-width:0;background:var(--ifm-background-surface-color);}
 .ssi-example-head {display:flex;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--ssi-line);font-size:.65rem;letter-spacing:.09em;color:var(--ssi-muted);font-weight:650;}
 .ssi-example div[class*="codeBlockContainer"] {margin:0;border-radius:0;box-shadow:none;border:0;}

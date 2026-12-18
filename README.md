@@ -4,6 +4,8 @@ Save Roblox places and models from what your client can see: map, UI, terrain, a
 
 Version 2 is a complete rewrite. It downloads no helper code at runtime, reads the property list for the exact Roblox build you are on, and decompiles with a worker pool, so large games save in minutes instead of hours.
 
+**No executor?** [saveinstance.com](https://saveinstance.com) saves a game's map, UI and scripts from its link, right in your browser.
+
 ## Start here
 
 Copy this into your executor, change any value, and run it while in a game. Left as is, it saves the whole place with decompiled scripts.
@@ -11,6 +13,7 @@ Copy this into your executor, change any value, and run it while in a game. Left
 ```lua
 -- SaveInstance 420 Edition: change the values below, then run this in your executor while in a game.
 -- Every option: https://pages.sirmemegithub.com/SaveInstance420Edition/docs/options/
+-- Also try https://saveinstance.com: save a game from its link, in your browser, no executor needed
 
 -- getgenv().RSOPS_OFF = true -- remove the "--" at the start to turn off run statistics for robloxscripts.com
 
@@ -90,4 +93,4 @@ It never sends your Roblox user id, name or display name, the server's JobId, pr
 
 Maintained by SirMeme at the [self-hosted repository](https://sirmemegithub.com/RealSlimShady2000/SaveInstance420Edition). `saveinstance.luau` is built from the modules in `src/`; see the development guide. Inspired by [UniversalSynSaveInstance](https://luau.github.io/) by the luau project, with streaming ideas from [centerepic](https://github.com/centerepic). Free decompiler fallback by [lua.expert](https://lua.expert). XML formats follow [rbx-dom](https://github.com/rojo-rbx/rbx-dom).
 
-[Robloxscripts.com](https://robloxscripts.com) · [Community Discord](https://discord.robloxscripts.com)
+[Saveinstance.com](https://saveinstance.com) · [Robloxscripts.com](https://robloxscripts.com) · [Community Discord](https://discord.robloxscripts.com)

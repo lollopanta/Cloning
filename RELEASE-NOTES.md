@@ -1,3 +1,9 @@
+# 2.0.2: saveinstance.com
+
+- When a save ends, the panel and the console name [saveinstance.com](https://saveinstance.com), which saves a game's map, UI and scripts from its link in your browser, with no executor. The console says it once per load, not on every save.
+- The README saved into `ServerStorage.SaveInstance420` and the header of `saveinstance.luau` carry the same line. Turn the README off with `ReadMe = false`.
+- Saving itself is unchanged from 2.0.1.
+
 # 2.0.1: places that Studio refused to open
 
 - Fixed "We could not open the place ... Content property conflict on CharacterMesh: 'MeshId' has value '' but 'MeshContent' has value 'rbxassetid://...'". 2.0.0 wrote both the legacy asset property and its Content twin (MeshId and MeshContent, SoundId and AudioContent, Image and ImageContent, ...). Studio refuses a file whose two halves disagree. CharacterMesh's legacy ids are numbers, so its pair disagreed in every save of a game that uses them.

@@ -4,6 +4,7 @@ local Scripts = require("scripts")
 local Encode = require("encode")
 local Env = require("env")
 local Util = require("util")
+local Promo = require("promo")
 
 local Serialize = {}
 
@@ -12,6 +13,7 @@ local function readme(version)
 		"--[[",
 		"\tSaved with SaveInstance 420 Edition " .. version,
 		"\tPlace " .. tostring(game.PlaceId) .. ", saved " .. os.date("!%Y-%m-%d %H:%M UTC") .. " with " .. Env.executor,
+		"\t" .. Promo.line,
 		"",
 		"\tWhat a client can save:",
 		"\t- Server scripts never reach the client, so they contain only a note, and",

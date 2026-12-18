@@ -5,6 +5,7 @@ import CodeBlock from '@theme/CodeBlock';
 
 const example = `-- SaveInstance 420 Edition: change the values below, then run this in your executor while in a game.
 -- Every option: https://pages.sirmemegithub.com/SaveInstance420Edition/docs/options/
+-- Also try https://saveinstance.com: save a game from its link, in your browser, no executor needed
 
 -- getgenv().RSOPS_OFF = true -- remove the "--" at the start to turn off run statistics for robloxscripts.com
 
@@ -48,6 +49,7 @@ export default function Home() {
      <h1>Save the map.<br/><span>Bring the scripts.</span></h1>
      <p className="ssi-deck">SaveInstance 420 Edition exports the place your client can see: map, UI, terrain and decompiled scripts. Version 2 is rewritten from scratch and saves big games in minutes.</p>
      <div className="ssi-actions"><Link className="button button--primary" to="/docs/intro">Make your first save <span aria-hidden="true">↗</span></Link><Link className="ssi-text-link" to="/docs/options">Browse options</Link></div>
+     <p className="ssi-promo"><b>No executor?</b> <Link href="https://saveinstance.com">saveinstance.com</Link> saves a game's map, UI and scripts from its link, right in your browser.</p>
      <p className="ssi-credit">Inspired by UniversalSynSaveInstance. Maintained by SirMeme.</p>
     </div>
     <div className="ssi-example"><div className="ssi-example-head"><span>START WITH THIS</span><span>Luau / place export</span></div><CodeBlock language="lua">{example}</CodeBlock><p>Copy the whole script and run it in your executor. Wait for Saved!, then open the .rbxlx file from your executor workspace in Roblox Studio.</p><p>SaveInstance tracks execution data (run statistics) for robloxscripts.com. <Link to="/docs/privacy">What is sent and how to turn it off</Link>.</p></div>

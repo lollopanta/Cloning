@@ -25,6 +25,7 @@ title: Develop SaveInstance
 | `src/writer.luau` | Chunked file output. |
 | `src/streaming.luau` | Streaming sweep. |
 | `src/ui.luau` | Status panel. |
+| `src/promo.luau` | The saveinstance.com line shown when a save ends and written into the saved README. |
 | `src/telemetry.luau` | Run statistics: load success, feature and error counts for robloxscripts.com. |
 | `src/prelude/telemetry.luau` | Not a module: the Script Ops line, pasted first in the bundle under its disclosure comment. |
 

@@ -54,6 +54,7 @@ const parts = [
   "--!optimize 2",
   `-- SaveInstance 420 Edition ${version}`,
   "-- https://sirmemegithub.com/RealSlimShady2000/SaveInstance420Edition",
+  "-- Also try https://saveinstance.com: save a game from its link, in your browser, no executor needed",
   "-- Built from src/ by tools/bundle.mjs. Edit the modules in src/, not this file.",
   ...(tracked
     ? [
