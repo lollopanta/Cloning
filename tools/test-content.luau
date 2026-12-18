@@ -68,3 +68,8 @@ modules.schema_snapshot.classes.LegacyMesh = "Instance||MeshId:ContentId"
 assert(string.find(save("LegacyMesh", { MeshId = uri }), 'name="MeshId"', 1, true))
 luau.load(fs.readFile("saveinstance.luau"))
 print("PASS: modern Content wins, legacy fallback, inheritance, default filtering, old schema, bundle syntax")
+local Util = luau.load(fs.readFile("src/util.luau"))()
+assert(Util.fileSafe("+1 Flash Evolution") == "1 Flash Evolution", "drop characters a URL would rewrite")
+assert(Util.fileSafe("A & B #2 100%") == "A  B 2 100")
+assert(Util.fileSafe("+") == "Place")
+print("PASS: file names")

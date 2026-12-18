@@ -4829,8 +4829,10 @@ function Util.path(instance)
 end
 
 -- Makes a name safe to use as a Windows file name.
+-- + & # % are removed too: some executors (Xeno) pass the path in a URL, where they are
+-- decoded into something else, so the next write misses the file ("+1 Speed" -> " 1 Speed").
 function Util.fileSafe(name)
-	name = string.gsub(tostring(name), '[%c<>:"/\\|%?%*]', "")
+	name = string.gsub(tostring(name), '[%c<>:"/\\|%?%*%+&#%%]', "")
 	name = string.gsub(name, "^%s+", "")
 	name = string.gsub(name, "[%s%.]+$", "")
 	if #name > 120 then
